@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ trainee.shain_name }} さんのOJTノート</title>
+  <style>
+    .app-header {
+      width: 100%;
+      background: #1f2937; /* ネイビー */
+      color: #fff;
+      padding: 10px 20px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .app-header .header-content {
+      display: flex;
+      align-items: center;
+    }
+
+    .app-header .logo {
+      height: 28px; /* 小さめのロゴ */
+      margin-right: 10px;
+    }
+
+    .app-header .title {
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .main-layout {
+      display: flex;  /* ← サイドバーとコンテンツを横並び */
+    }
+
+    /* サイドバー */
+    .sidebar {
+      width: 250px;
+      background: #1f2937; /* ネイビー */
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .sidebar h4 {
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      color: #cbd5e1;
+    }
+    .dropdown {
+      cursor: pointer;
+      font-weight: bold;
+      margin: 12px 0;
+      padding: 6px 0;
+    }
+    .dropdown .arrow {
+      margin-right: 6px;
+    }
+    .dropdown ul {
+      display: none;
+      list-style: none;
+      padding-left: 20px;
+      margin: 5px 0;
+    }
+    .dropdown.open ul {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    .dropdown li {
+      margin: 6px 0;
+    }
+    .dropdown a {
+      text-decoration: none;
+      color: #93c5fd;
+      font-size: 14px;
+    }
+    .dropdown a:hover {
+      color: #3b82f6;
+      text-decoration: underline;
+    }
+    .sidebar ul li a {
+      color: #93c5fd;
+    }
+
+    /* メインコンテンツ */
+    .content {
+      flex: 1;
+      padding: 30px;
+    }
+    .card {
+      background: #fff;
+      padding: 20px 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #111827;
+    }
+    h3 {
+      margin-bottom: 15px;
+      font-size: 18px;
+      color: #1f2937;
+    }
+
+    /* テーブル */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    tr:hover {
+      background: #eef2ff;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-block;
+      padding: 8px 16px;
+      margin: 6px 4px 0 0;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+    .btn-secondary {
+      background: #6b7280;
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+
+<body>
+  {% load static %}
+  <header class="app-header">
+    <div class="header-content">
+      <img src="{% static 'images/logo.png' %}" alt="会社ロゴ" class="logo">
+      <span class="title">MS&ADシステムズ OJTノート</span>
+    </div>
+  </header>
+
+
+  <!-- 左側サイドバー -->
+  <div class="main-layout">
+  <div class="sidebar">
+    <div class="dropdown" data-key="month">
+      <span class="arrow">▶</span> 月次評価
+      <ul>
+        {% for m in months %}
+          <li><a href="?month={{ m }}">{{ m }}月</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="dropdown" data-key="half">
+      <span class="arrow">▶</span> 半期評価
+      <ul>
+        <li><a href="?month=9">9月</a></li>
+        <li><a href="?month=3">3月</a></li>
+      </ul>
+    </div>
+
+    <h4>年次評価</h4>
+    <ul>
+      <li><a href="?month=99">年次評価</a></li>
+    </ul>
+  </div>
+
+  <!-- 右側コンテンツ -->
+  <div class="content">
+    <div class="card">
+      <h2>{{ trainee.shain_name }} さんの {{ year }}年度 OJTノート</h2>
+
+      {% if month %}
+        <h3>
+          {% if month == "99" %}
+            年次評価
+          {% else %}
+            {{ month }}月の評価
+          {% endif %}
+        </h3>
+
+        <!-- コメントフォーム -->
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update">
+          <!-- 新規追加フォーム：常に一行だけ -->
+          <!-- ここに「新規追加用の空行」 -->
+          <table id="comment-table">
+            <tr>
+              <th>新人コメント</th>
+              <th>トレーナーコメント</th>
+            </tr>
+            {% for c in comments %}
+              <tr>
+                <td>
+                  {% if trainee_edit or trainer_edit %}
+                    <textarea name="trainee_comment_{{ c.comment_id }}" rows="2" cols="40">{{ c.trainee_comment }}</textarea>
+                  {% else %}
+                    {{ c.trainee_comment|default:"未入力" }}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if trainee_edit or trainer_edit %}
+                    <textarea name="trainer_comment_{{ c.comment_id }}" rows="2" cols="40">{{ c.trainer_comment }}</textarea>
+                  {% else %}
+                    {{ c.trainer_comment|default:"未入力" }}
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="2">コメントはまだありません</td>
+              </tr>
+            {% endfor %}
+          </table>
+
+
+          {% if trainee_edit or trainer_edit %}
+            {% if not empty_exists %}
+
+	    <!--- <button class="btn btn-primary" type="submit" name="action" value="add">追加</button> --->
+            <button  class="btn btn-primary" type="button" onclick="addRow()">追加</button>
+	    {% endif %}
+	    <button class="btn btn-primary" type="submit" name="action" value="update">保存</button>
+            <button class="btn btn-secondary" type="button" onclick="window.location.href='?month={{ month }}'">参照に戻る</button>
+          {% endif %}
+        </form>
+
+        <script>
+        function addRow() {
+          let table = document.getElementById("comment-table");
+          let row = table.insertRow(-1);  // 末尾に追加
+
+          // trainee
+          let cell1 = row.insertCell(0);
+          cell1.innerHTML = '<textarea name="new_trainee_comment[]" rows="2" cols="40"></textarea>';
+
+          // trainer
+          let cell2 = row.insertCell(1);
+          cell2.innerHTML = '<textarea name="new_trainer_comment[]" rows="2" cols="40"></textarea>';
+        }
+        </script>
+
+
+        <!-- 編集リンク -->
+        {% if not trainee_edit and not trainer_edit %}
+            <a class="btn btn-primary" href="?month={{ month }}&trainee_edit">コメントを編集</a>
+        {% endif %}
+
+      {% else %}
+        <p>左のメニューから月を選択してください。</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    // 開閉状態の保存・復元
+    document.querySelectorAll(".dropdown").forEach(function(el) {
+      el.addEventListener("click", function(e) {
+        if (e.target.tagName.toLowerCase() === "a") return;
+        el.classList.toggle("open");
+        let arrow = el.querySelector(".arrow");
+        if (el.classList.contains("open")) {
+          arrow.textContent = "▼";
+          localStorage.setItem("dropdown-" + el.dataset.key, "open");
+        } else {
+          arrow.textContent = "▶";
+          localStorage.setItem("dropdown-" + el.dataset.key, "closed");
+        }
+      });
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll(".dropdown").forEach(function(el) {
+        let state = localStorage.getItem("dropdown-" + el.dataset.key);
+        let arrow = el.querySelector(".arrow");
+        if (state === "open") {
+          el.classList.add("open");
+          arrow.textContent = "▼";
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
+

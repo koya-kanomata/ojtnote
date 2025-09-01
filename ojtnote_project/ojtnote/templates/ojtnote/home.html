@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>ようこそ {{ user.shain_name }} さん</h2>
+
+{% if user.shain_type == "1年目" or user.shain_type == "2年目" %}
+  <p>あなたのOJTノート</p>
+  <ul>
+    {% for y in years %}
+      <li><a href="{% url 'ojt_note' trainee_id=user.shain_id year=y %}">{{ y }}年</a></li>
+    {% empty %}
+      <li>まだノートがありません</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>担当新人のOJTノート一覧</p>
+  <ul>
+    {% for trainee, years in trainee_notes.items %}
+      <li>{{ trainee.shain_name }}
+        <ul>
+          {% for y in years %}
+            <li><a href="{% url 'ojt_note' trainee_id=trainee.shain_id year=y %}">{{ y }}年</a></li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% empty %}
+      <li>担当新人がいません</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<p><a href="{% url 'logout' %}">ログアウト</a></p>
+{% endblock %}
+

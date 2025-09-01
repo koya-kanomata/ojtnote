@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ trainee.shain_name }} さんのOJTノート</title>
+  <style>
+    body {
+      display: flex;
+      font-family: sans-serif;
+    }
+    .sidebar {
+      width: 220px;
+      border-right: 1px solid #333;
+      padding: 10px;
+    }
+    .content {
+      flex: 1;
+      padding: 20px;
+    }
+    .dropdown {
+      cursor: pointer;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+    .dropdown ul {
+      display: none;
+      list-style: none;
+      padding-left: 20px;
+      margin: 5px 0;
+    }
+    .dropdown.open ul {
+      display: block;
+    }
+    .dropdown li {
+      margin: 3px 0;
+    }
+    .dropdown a {
+      text-decoration: none;
+      color: #007bff;
+    }
+    .dropdown a:hover {
+      text-decoration: underline;
+    }
+    table {
+      border-collapse: collapse;
+      width: 95%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 6px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 左側サイドバー -->
+  <div class="sidebar">
+    <div class="dropdown" data-key="month">
+      <span class="arrow">▶</span> 月次評価
+      <ul>
+        {% for m in months %}
+          <li><a href="?month={{ m }}">{{ m }}月</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="dropdown" data-key="half">
+      <span class="arrow">▶</span> 半期評価
+      <ul>
+        <li><a href="?month=9">9月</a></li>
+        <li><a href="?month=3">3月</a></li>
+      </ul>
+    </div>
+
+    <h4>年次評価</h4>
+    <ul>
+      <li><a href="?month=99">年次評価</a></li>
+    </ul>
+  </div>
+
+  <!-- 右側コンテンツ -->
+  <div class="content">
+    <h2>{{ trainee.shain_name }} さんの {{ year }}年度 OJTノート</h2>
+
+    {% if month %}
+      <h3>
+        {% if month == "99" %}
+          年次評価
+        {% else %}
+          {{ month }}月の評価
+        {% endif %}
+      </h3>
+
+      <!-- 既存コメント編集フォーム -->
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update">
+        <table>
+          <tr>
+            <th>新人コメント</th>
+            <th>トレーナーコメント</th>
+          </tr>
+          {% for c in comments %}
+            <tr>
+              <td>
+                {% if trainee_edit or trainer_edit %}
+		  <textarea name="trainee_comment_{{ c.comment_id }}" rows="2" cols="40">{{ c.trainee_comment }}</textarea>
+                {% else %}
+		  {{ c.trainee_comment|default:"未入力" }}
+		{% endif %}
+              </td>
+              <td>
+                {% if trainee_edit or trainer_edit %}
+                  <textarea name="trainer_comment_{{ c.comment_id }}" rows="2" cols="40">{{ c.trainer_comment }}</textarea>
+                {% else %}
+                  {{ c.trainer_comment|default:"未入力" }}
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3">コメントはまだありません</td>
+            </tr>
+          {% endfor %}
+        </table>       
+
+	{% if trainee_edit or trainer_edit %}
+          {% if not empty_exists %}
+            <button type="submit" name="action" value="add">追加</button>
+          {% endif %}
+            <button type="submit" name="action" value="update">保存</button>
+            <button type="button" onclick="window.location.href='?month={{ month }}'">戻る</button>
+	  {% endif %}
+      </form>
+
+
+
+      <!-- 編集リンク -->
+      {% if not trainee_edit and not trainer_edit %}
+        {% if user.shain_type == "1年目" or user.shain_type == "2年目" %}
+          <a href="?month={{ month }}&trainee_edit">新人コメントを編集</a>
+        {% elif user.shain_type == "トレーナー" %}
+          <a href="?month={{ month }}&trainer_edit">トレーナーコメントを編集</a>
+        {% endif %}
+      {% endif %}
+
+    {% else %}
+      <p>左のメニューから月を選択してください。</p>
+    {% endif %}
+  </div>
+
+  <script>
+    // 開閉状態の保存・復元
+    document.querySelectorAll(".dropdown").forEach(function(el) {
+      el.addEventListener("click", function(e) {
+        if (e.target.tagName.toLowerCase() === "a") return;
+        el.classList.toggle("open");
+        let arrow = el.querySelector(".arrow");
+        if (el.classList.contains("open")) {
+          arrow.textContent = "▼";
+          localStorage.setItem("dropdown-" + el.dataset.key, "open");
+        } else {
+          arrow.textContent = "▶";
+          localStorage.setItem("dropdown-" + el.dataset.key, "closed");
+        }
+      });
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll(".dropdown").forEach(function(el) {
+        let state = localStorage.getItem("dropdown-" + el.dataset.key);
+        let arrow = el.querySelector(".arrow");
+        if (state === "open") {
+          el.classList.add("open");
+          arrow.textContent = "▼";
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
+

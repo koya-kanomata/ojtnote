@@ -1,0 +1,21 @@
+[Unit]
+Description=gunicorn daemon for OJTNoteApp
+After=network.target
+
+[Service]
+User=django
+Group=django
+WorkingDirectory=/var/www/ojtnote_project
+EnvironmentFile=/var/www/ojtnote_project/.env
+ExecStart=/var/www/myenv/bin/gunicorn \
+  --access-logfile /var/log/ojtnote-access.log \
+  --error-logfile /var/log/ojtnote-error.log \
+  --workers 3 \
+  --bind unix:/var/www/ojtnote_project/run/gunicorn.sock \
+  ojtnote_project.wsgi:application
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+

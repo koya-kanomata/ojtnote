@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>OJTノート TOP</title>
+</head>
+<body>
+    <h2>ようこそ {{ user.shain_name }} さん</h2>
+
+    {# --- 新人 (1年目 or 2年目) の場合 --- #}
+    {% if user.shain_type == "1年目" or user.shain_type == "2年目" %}
+        <h3>あなたのOJTノート</h3>
+        <ul>
+            <li>
+                <a href="{% url 'ojt_note' year=nyusha_nendo trainee_id=user.shain_id %}">
+                    {{ nyusha_nendo }}年度
+                </a>
+            </li>
+            {% if zen_nendo %}
+            <li>
+                <a href="{% url 'ojt_note' year=zen_nendo trainee_id=user.shain_id %}">
+                    {{ zen_nendo }}年度
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    {% endif %}
+
+    {# --- トレーナーの場合 --- #}
+    {% if user.shain_type == "トレーナー" %}
+        <h3>担当新人のOJTノート</h3>
+        {% for shain_id, info in trainee_notes.items %}
+            <p>{{ info.name }} さん</p>
+            <ul>
+                <li>
+                    <a href="{% url 'ojt_note' year=info.nyusha_nendo trainee_id=shain_id %}">
+                        {{ info.nyusha_nendo }}年度
+                    </a>
+                </li>
+                {% if info.zen_nendo %}
+                <li>
+                    <a href="{% url 'ojt_note' year=info.zen_nendo trainee_id=shain_id %}">
+                        {{ info.zen_nendo }}年度
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        {% empty %}
+            <p>担当している新人はいません。</p>
+        {% endfor %}
+    {% endif %}
+
+    <p><a href="{% url 'logout' %}">ログアウト</a></p>
+</body>
+</html>
+

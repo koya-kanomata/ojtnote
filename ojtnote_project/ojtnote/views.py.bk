@@ -1,0 +1,38 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from .models import Shain, Comment, ShidoKankei
+
+
+@login_required
+def top(request):
+    print("DEBUG: user =", request, " is_authenticated =", request.user.is_authenticated)
+
+    login_user = request.user
+    context = {"user": login_user}
+
+    if login_user.shain_type in ["1年目", "2年目"]:
+        years = Comment.objects.filter(trainee=login_user).values_list("nendo", flat=True).distinct()
+        context["years"] = sorted(years, reverse=True)
+        print("context=", context)
+    else:
+        trainees = ShidoKankei.objects.filter(trainer=login_user).values_list("trainee", flat=True)
+        trainee_objs = Shain.objects.filter(shain_id__in=trainees)
+        trainee_notes = {}
+        for t in trainee_objs:
+            years = Comment.objects.filter(trainee=t).values_list("nendo", flat=True).distinct()
+            trainee_notes[t] = sorted(years, reverse=True)
+        context["trainee_notes"] = trainee_notes
+        print("context=", context)
+    return render(request, "ojtnote/top.html", context)
+
+
+@login_required
+def ojt_note(request, year, trainee_id):
+    trainee = get_object_or_404(Shain, shain_id=trainee_id)
+    comments = Comment.objects.filter(trainee=trainee, nendo=year).order_by("month")
+    return render(request, "ojt_note.html", {
+        "trainee": trainee,
+        "year": year,
+        "comments": comments,
+    })
+
