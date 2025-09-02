@@ -94,6 +94,19 @@ def ojt_note(request, year, trainee_id):
                 #    trainee=trainee,
                 #    trainer=request.user if request.user.shain_type == "トレーナー" else None,
                 #)
+            elif action == "delete":
+            #delete_ids = [int(i) for i in request.POST.getlist("delete_ids")]
+              delete_ids = request.POST.getlist("delete_ids")
+              Comment.objects.filter(comment_id__in=delete_ids).delete()
+
+
+    comments = Comment.objects.filter(
+        trainee=trainee,
+        nendo=year,
+        month=month
+    ).order_by("touroku_datetime")
+
+
 
     empty_exists = comments.filter(
         trainee_comment="",

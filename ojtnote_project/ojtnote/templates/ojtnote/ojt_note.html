@@ -183,6 +183,12 @@
   <!-- 左側サイドバー -->
   <div class="main-layout">
   <div class="sidebar">
+    <!---<a href="?about">OJTシートについて</a>
+    
+    <a href="?goal">OJT育成目標シート</a>--->
+    
+
+
     <div class="dropdown" data-key="month">
       <span class="arrow">▶</span> 月次評価
       <ul>
@@ -223,17 +229,26 @@
         <!-- コメントフォーム -->
         <form method="post">
           {% csrf_token %}
-          <input type="hidden" name="action" value="update">
+	  <!--<input type="hidden" name="action" value="update">-->
           <!-- 新規追加フォーム：常に一行だけ -->
           <!-- ここに「新規追加用の空行」 -->
           <table id="comment-table">
             <tr>
+              {% if trainee_edit or trainer_edit %}
+	              <th></th>
+	            {% endif %}
               <th>新人コメント</th>
               <th>トレーナーコメント</th>
             </tr>
             {% for c in comments %}
-              <tr>
-                <td>
+              {% if c is null %}
+                <td colspan="2">コメントはまだありません</td>
+              {% endif %}
+	            <tr>
+		            {% if trainee_edit or trainer_edit %}                
+          	      <td><input type="checkbox" name="delete_ids" value="{{ c.comment_id }}" class="delete-check"></td>
+		            {% endif %}
+		            <td>
                   {% if trainee_edit or trainer_edit %}
                     <textarea name="trainee_comment_{{ c.comment_id }}" rows="2" cols="40">{{ c.trainee_comment }}</textarea>
                   {% else %}
@@ -250,37 +265,91 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="2">コメントはまだありません</td>
-              </tr>
+                    <td colspan="2">コメントはまだありません</td>
+              </tr>              
+                 <!---{% if trainee_edit or trainer_edit %}
+                  <script>
+                    function addRow() {
+                      let table = document.getElementById("comment-table");
+                      let row = table.insertRow(-1);  // 末尾に追加
+
+                      // trainee
+                      let cell1 = row.insertCell(0);
+                      cell1.innerHTML = '<textarea name="new_trainee_comment[]" rows="2" cols="40"></textarea>';
+
+                      // trainer
+                      let cell2 = row.insertCell(1);
+                      cell2.innerHTML = '<textarea name="new_trainer_comment[]" rows="2" cols="40"></textarea>';
+                    }
+                    addRow();
+                  </script>
+
+                {% else %}
+                  <tr>
+                    <td colspan="2">コメントはまだありません</td>
+                  </tr>
+	              {% endif %}--->
             {% endfor %}
           </table>
 
-
           {% if trainee_edit or trainer_edit %}
             {% if not empty_exists %}
-
-	    <!--- <button class="btn btn-primary" type="submit" name="action" value="add">追加</button> --->
-            <button  class="btn btn-primary" type="button" onclick="addRow()">追加</button>
-	    {% endif %}
-	    <button class="btn btn-primary" type="submit" name="action" value="update">保存</button>
-            <button class="btn btn-secondary" type="button" onclick="window.location.href='?month={{ month }}'">参照に戻る</button>
+	          <!--- <button class="btn btn-primary" type="submit" name="action" value="add">追加</button> --->
+              <button  class="btn btn-primary" type="button" onclick="addRow()">追加</button>
+	          {% endif %}
+	          <button class="btn btn-primary" type="submit" name="action" value="update">保存</button>
+            <button class="btn btn-danger" type="submit" name="action" value="delete" id="delete-btn" disabled>削除</button>
+	          <button class="btn btn-secondary" type="button" onclick="window.location.href='?month={{ month }}'">参照に戻る</button>
           {% endif %}
         </form>
+	
+	      <script>
+          // チェックボックス選択で削除ボタンを有効化/無効化
+          document.addEventListener("DOMContentLoaded", function() {
+            const checkboxes = document.querySelectorAll(".delete-check");
+            const deleteBtn = document.getElementById("delete-btn");
+
+            function toggleDeleteButton() {
+                const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+                deleteBtn.disabled = !anyChecked;
+            }
+
+            checkboxes.forEach(cb => {
+              cb.addEventListener("change", toggleDeleteButton);
+            });
+          });
+        </script>
 
         <script>
-        function addRow() {
-          let table = document.getElementById("comment-table");
-          let row = table.insertRow(-1);  // 末尾に追加
+          function addRow() {
+            let table = document.getElementById("comment-table");
 
-          // trainee
-          let cell1 = row.insertCell(0);
-          cell1.innerHTML = '<textarea name="new_trainee_comment[]" rows="2" cols="40"></textarea>';
+            // 「コメントはまだありません」行があるか確認して削除
+            if (table.rows.length > 1) { // ヘッダー以外に行がある場合
+              let firstDataRow = table.rows[1];
+              if (firstDataRow.cells.length === 1 && 
+                  firstDataRow.cells[0].innerText.includes("コメントはまだありません")) {
+                table.deleteRow(1);
+              }
+            }
 
-          // trainer
-          let cell2 = row.insertCell(1);
-          cell2.innerHTML = '<textarea name="new_trainer_comment[]" rows="2" cols="40"></textarea>';
-        }
+            // 新しい行を追加
+            let row = table.insertRow(-1);
+
+            // チェックボックス列（無効化状態）
+            let cell0 = row.insertCell(0);
+            cell0.innerHTML = '<input type="checkbox" disabled>';
+
+            // trainee
+            let cell1 = row.insertCell(1);
+            cell1.innerHTML = '<textarea name="new_trainee_comment[]" rows="2" cols="40"></textarea>';
+
+            // trainer
+            let cell2 = row.insertCell(2);
+            cell2.innerHTML = '<textarea name="new_trainer_comment[]" rows="2" cols="40"></textarea>';
+          }
         </script>
+
 
 
         <!-- 編集リンク -->
